@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>かずよしさん投稿生成</title>
+<style>
+  body {
+    font-family: sans-serif;
+    background: #f5f5f5;
+    padding: 20px;
+    text-align: center;
+  }
+  button {
+    font-size: 18px;
+    padding: 12px 24px;
+    margin-bottom: 20px;
+    cursor: pointer;
+  }
+  #output {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    width: 85%;
+    margin: 0 auto;
+    text-align: left;
+    white-space: pre-line;
+  }
+</style>
+</head>
+<body>
+
+<h1>かずよしさん投稿シミュレーター</h1>
+<button onclick="generatePost()">投稿を生成する</button>
+<div id="output">ここに投稿が表示されます</div>
+
+<script>
+function random(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+const dishes = {
+  main: [
+    {
+      name: "鶏肉のあんかけ丼",
+      type: "ankake_don",
+      ingredients: ["鶏もも肉", "玉ねぎ", "人参", "刻みねぎ"]
+    },
+    {
+      name: "豚ひき肉とブロッコリーの味噌炒め",
+      type: "itame",
+      ingredients: ["豚ひき肉", "ブロッコリー", "しょうが"]
+    },
+    {
+      name: "小鍋の味噌煮込みうどん",
+      type: "udon",
+      ingredients: ["冷凍うどん", "白菜", "人参", "油揚げ", "鶏肉"]
+    }
+  ],
+  side: [
+    {
+      name: "ほうれん草のおひたし",
+      type: "aemono",
+      ingredients: ["ほうれん草", "しょうゆ", "すりごま"]
+    },
+    {
+      name: "もやしのごま和え",
+      type: "aemono",
+      ingredients: ["もやし", "しょうゆ", "砂糖", "すりごま"]
+    },
+    {
+      name: "ブロッコリーのマヨわさび和え",
+      type: "aemono",
+      ingredients: ["ブロッコリー", "マヨネーズ", "わさび"]
+    }
+  ],
+  soup: [
+    {
+      name: "豆腐とわかめの味噌汁",
+      type: "misoshiru",
+      ingredients: ["豆腐", "わかめ", "刻みねぎ"]
+    },
+    {
+      name: "白菜と人参のコンソメスープ",
+      type: "soup",
+      ingredients: ["白菜", "人参", "コンソメ"]
+    },
+    {
+      name: "春雨スープ",
+      type: "soup",
+      ingredients: ["春雨", "椎茸", "青ねぎ"]
+    }
+  ]
+};
+
+function buildIntro(main, side, soup) {
+  return `今日の夕食は${main.name}
+${side.name}と
+${soup.name}を作りました(^o^)`;
+}
+
+function buildMainText(dish) {
+  if (dish.type === "ankake_don") {
+    return `${dish.ingredients[0]}は皮と余分な脂を取り除き
+食べやすい大きさになるように一口サイズに切っていきます
+玉ねぎは皮を剥いて薄切りにします
+人参は皮を剥いて短冊切りにしていきます
+
+フライパンにサラダ油を入れて火にかけます
+${dish.ingredients[0]}を入れて赤身が無くなるまで炒めていきます
+その後に玉ねぎと人参を入れて更に炒めます
+ある程度火が通ってきたら
+水、しょうゆ、みりん、酒、砂糖を入れて煮込んでいきます
+味が馴染んできたら水溶き片栗粉を回し入れ
+とろみがついてきたら火を止めます
+
+丼にご飯を盛り付け
+上から具をかけて
+真ん中に${dish.ingredients[3]}を乗せて完成です`;
+  }
+
+  if (dish.type === "itame") {
+    return `${dish.ingredients[1]}は食べやすい大きさに分けて切っていきます
+しょうがは皮を剥いてみじん切りにします
+
+フライパンにサラダ油を入れて火にかけます
+みじん切りにしたしょうがを入れて香りが出るまで軽く炒めます
+その後に${dish.ingredients[0]}を入れて赤身が無くなるまで炒めます
+更に${dish.ingredients[1]}を入れて全体を混ぜながら炒めていきます
+酒、しょうゆ、砂糖を入れて更に炒め
+最後に赤味噌を溶き入れて全体を絡めていきます
+水溶き片栗粉を少々回し入れて軽くとろみがついたら火を止めます
+器に盛り付けて完成です`;
+  }
+
+  if (dish.type === "udon") {
+    return `白菜はざく切りにします
+人参は皮を剥いて短冊切りにします
+油揚げは食べやすい大きさに切ります
+鶏肉は一口サイズに切っていきます
+
+小鍋にだし汁、酒、みりん、しょうゆ、味噌を入れて火にかけます
+まずは味噌をよく溶かしていきます
+沸いてきたら鶏肉を入れて煮込み
+更に白菜、人参、油揚げを入れて火を通していきます
+冷凍うどんは電子レンジで軽く柔らかくしてから鍋に入れ
+具材と一緒に煮込んでいきます
+最後に真ん中に卵を落として軽く煮たら火を止めます
+耐熱手袋を使って小鍋を運び
+鍋敷きに乗せて完成です`;
+  }
+
+  return "";
+}
+
+function buildSideText(dish) {
+  if (dish.type === "aemono") {
+    const mainIngredient = dish.ingredients[0];
+    return `${mainIngredient}は水でよく洗って下準備していきます
+鍋に水を入れて火にかけ
+沸いてきたら${mainIngredient}を入れて軽く茹でます
+火が通ったらお湯ごとザルにあげ
+冷水でしっかり冷やしていきます
+冷えたら水気をしっかり切って食べやすい長さに切ります
+ボウルに移し替えて調味料を入れて和えます
+器に盛り付けて完成です`;
+  }
+  return "";
+}
+
+function buildSoupText(dish) {
+  if (dish.type === "misoshiru") {
+    return `鍋に水を入れて火にかけます
+だしを入れて沸かしていきます
+豆腐は食べやすい大きさに切ります
+わかめは水で戻しておきます
+沸いてきたら豆腐とわかめを入れて軽く煮ます
+火を止めてから味噌を溶かし入れます
+器に注ぎ入れて刻みねぎを散らして完成です`;
+  }
+
+  if (dish.type === "soup") {
+    return `鍋に水を入れて火にかけます
+材料を食べやすい大きさに切っていきます
+沸いてきたら具材を入れて煮込んでいきます
+塩コショウとスープの素で味を整えて
+全体に火が通ったら火を止めます
+器に注ぎ入れて完成です`;
+  }
+
+  return "";
+}
+
+function buildHashtags(main, side, soup) {
+  return `#おうちごはん
+#夜ご飯
+#晩御飯
+#${main.name}
+#${side.name}
+#${soup.name}
+#料理男子`;
+}
+
+function generatePost() {
+  const main = random(dishes.main);
+  const side = random(dishes.side);
+  const soup = random(dishes.soup);
+
+  const post = [
+    buildIntro(main, side, soup),
+    "",
+    buildMainText(main),
+    "",
+    buildSideText(side),
+    "",
+    buildSoupText(soup),
+    "",
+    "どちらも美味しかったよ(^o^)",
+    "",
+    buildHashtags(main, side, soup)
+  ].join("\n");
+
+  document.getElementById("output").innerText = post;
+}
+</script>
+
+</body>
+</html>
